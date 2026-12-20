@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Narozeninová cesta</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Jednotné písmo Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .app-shell {
+            position: relative;
+            min-height: 100vh;
+            width: 100%;
+            transition: background 0.55s ease, color 0.4s ease;
+            overflow: hidden;
+        }
+
+        .content-wrap {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-top: 24px;
+        }
+
+        /* Frosted glass karty s vyšší průhledností */
+        .glass-card {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+            transition: background 0.45s ease, border-color 0.45s ease, color 0.4s ease;
+        }
+
+        /* =========================================================
+           BAREVNÉ PALETY PRO ÚVOD (0) A LEVELY (1–6)
+           ========================================================= */
+
+        /* 0. Úvod – elegantní tmavě červená / rubínová paleta */
+        [data-theme="0"] {
+            --bg-gradient: radial-gradient(circle at 50% 0%, #881337 0%, #4c0519 48%, #1c050a 100%);
+            --card-bg: rgba(56, 8, 19, 0.48);
+            --card-border: rgba(251, 113, 133, 0.28);
+            --accent: #e11d48;
+            --accent-text: #ffffff;
+            --text-main: #fff1f2;
+            --text-muted: #fecdd3;
+            --input-bg: rgba(34, 4, 11, 0.46);
+            --input-border: rgba(251, 113, 133, 0.34);
+            --badge-bg: rgba(225, 29, 72, 0.28);
+            --badge-text: #ffe4e6;
+            --tile-locked-bg: rgba(34, 4, 11, 0.48);
+            --tile-locked-border: rgba(251, 113, 133, 0.26);
+        }
+
+        /* 1. Krilion – hluboký oceán */
+        [data-theme="1"] {
+            --bg-gradient: linear-gradient(180deg, #041521 0%, #07283b 48%, #0d4157 100%);
+            --card-bg: rgba(6, 28, 43, 0.42);
+            --card-border: rgba(56, 189, 248, 0.30);
+            --accent: #38bdf8;
+            --accent-text: #041521;
+            --text-main: #f0f9ff;
+            --text-muted: #bae6fd;
+            --input-bg: rgba(4, 21, 33, 0.46);
+            --input-border: rgba(56, 189, 248, 0.36);
+            --badge-bg: rgba(244, 114, 182, 0.24);
+            --badge-text: #fbcfe8;
+            --tile-locked-bg: rgba(4, 21, 33, 0.46);
+            --tile-locked-border: rgba(56, 189, 248, 0.28);
+        }
+
+        /* 2. Kočky – teplé neutrální tóny */
+        [data-theme="2"] {
+            --bg-gradient: linear-gradient(160deg, #27272a 0%, #3f3834 52%, #574434 100%);
+            --card-bg: rgba(39, 34, 31, 0.44);
+            --card-border: rgba(245, 158, 11, 0.28);
+            --accent: #f59e0b;
+            --accent-text: #1c1917;
+            --text-main: #fef3c7;
+            --text-muted: #e7d5bc;
+            --input-bg: rgba(24, 21, 19, 0.48);
+            --input-border: rgba(245, 158, 11, 0.34);
+            --badge-bg: rgba(245, 158, 11, 0.22);
+            --badge-text: #fde68a;
+            --tile-locked-bg: rgba(28, 25, 23, 0.46);
+            --tile-locked-border: rgba(245, 158, 11, 0.26);
+        }
+
+        /* 3. JoJo's Bizarre Adventure – tmavě fialovo-zlatá */
+        [data-theme="3"] {
+            --bg-gradient: radial-gradient(circle at 20% 20%, #3b1c6d 0%, #1e123e 55%, #0e0821 100%);
+            --card-bg: rgba(26, 15, 52, 0.46);
+            --card-border: rgba(250, 204, 21, 0.36);
+            --accent: #facc15;
+            --accent-text: #1e123e;
+            --text-main: #fefce8;
+            --text-muted: #e9d5ff;
+            --input-bg: rgba(15, 8, 34, 0.50);
+            --input-border: rgba(250, 204, 21, 0.38);
+            --badge-bg: rgba(236, 72, 153, 0.24);
+            --badge-text: #fde047;
+            --tile-locked-bg: rgba(15, 8, 34, 0.48);
+            --tile-locked-border: rgba(250, 204, 21, 0.30);
+        }
+
+        /* 4. Red Dead Redemption 2 – rudooranžový západ slunce */
+        [data-theme="4"] {
+            --bg-gradient: linear-gradient(180deg, #450a0a 0%, #991b1b 34%, #ea580c 68%, #290e0a 100%);
+            --card-bg: rgba(34, 14, 10, 0.44);
+            --card-border: rgba(253, 186, 116, 0.32);
+            --accent: #f97316;
+            --accent-text: #210e0a;
+            --text-main: #fff7ed;
+            --text-muted: #fed7aa;
+            --input-bg: rgba(26, 10, 7, 0.50);
+            --input-border: rgba(253, 186, 116, 0.36);
+            --badge-bg: rgba(249, 115, 22, 0.24);
+            --badge-text: #ffedd5;
+            --tile-locked-bg: rgba(28, 12, 9, 0.48);
+            --tile-locked-border: rgba(253, 186, 116, 0.28);
+        }
+
+        /* 5. Split Fiction – sci-fi & fantasy */
+        [data-theme="5"] {
+            --bg-gradient: linear-gradient(90deg, #0b1936 0%, #1d1545 48%, #07332a 52%, #2e2612 100%);
+            --card-bg: rgba(14, 20, 34, 0.44);
+            --card-border: rgba(255, 255, 255, 0.24);
+            --accent: #38bdf8;
+            --accent-text: #061520;
+            --text-main: #f8fafc;
+            --text-muted: #e2e8f0;
+            --input-bg: rgba(9, 14, 26, 0.48);
+            --input-border: rgba(56, 189, 248, 0.34);
+            --badge-bg: rgba(245, 158, 11, 0.24);
+            --badge-text: #fde68a;
+            --tile-locked-bg: rgba(10, 16, 28, 0.48);
+            --tile-locked-border: rgba(255, 255, 255, 0.22);
+        }
+
+        [data-theme="5"] .btn-themed {
+            background: linear-gradient(90deg, #38bdf8 0%, #a855f7 50%, #f59e0b 100%) !important;
+            color: #ffffff !important;
+        }
+
+        /* 6. Hello Kitty – čistá pastelově růžová a bílá */
+        [data-theme="6"] {
+            --bg-gradient: linear-gradient(160deg, #fffafb 0%, #fceef3 55%, #f9dce6 100%);
+            --card-bg: rgba(255, 255, 255, 0.50);
+            --card-border: rgba(225, 70, 104, 0.24);
+            --accent: #e14668;
+            --accent-text: #ffffff;
+            --text-main: #2d1e22;
+            --text-muted: #7a5862;
+            --input-bg: rgba(255, 255, 255, 0.72);
+            --input-border: rgba(225, 70, 104, 0.28);
+            --badge-bg: rgba(225, 70, 104, 0.14);
+            --badge-text: #be123c;
+            --tile-locked-bg: rgba(249, 220, 230, 0.56);
+            --tile-locked-border: rgba(225, 70, 104, 0.24);
+        }
+
+        /* =========================================================
+           ANIMACE
+           ========================================================= */
+        @keyframes rubyEmber {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            25% { opacity: 0.75; }
+            80% { opacity: 0.45; }
+            100% { transform: translateY(-420px) scale(1.2); opacity: 0; }
+        }
+        .anim-ember { animation: rubyEmber linear infinite; }
+
+        @keyframes shrimpFloat {
+            0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+            50% { transform: translate(-6px, -10px) rotate(3deg); }
+        }
+        .anim-shrimp { animation: shrimpFloat 5.5s ease-in-out infinite; }
+
+        @keyframes bubbleRise {
+            0% { transform: translateY(0) scale(0.85); opacity: 0; }
+            20% { opacity: 0.7; }
+            85% { opacity: 0.45; }
+            100% { transform: translateY(-540px) scale(1.15); opacity: 0; }
+        }
+        .anim-bubble { animation: bubbleRise linear infinite; }
+
+        @keyframes catTailWag {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(18deg); }
+        }
+        .anim-cat-tail {
+            transform-origin: 132px 150px;
+            animation: catTailWag 2.6s ease-in-out infinite;
+        }
+
+        @keyframes catBlink {
+            0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+            46%, 94% { transform: scaleY(0.1); }
+        }
+        .anim-cat-eye {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: catBlink 4.4s ease-in-out infinite;
+        }
+
+        @keyframes jojoFloat {
+            0%, 100% { transform: translateY(0) rotate(-8deg) scale(1); opacity: 0.4; }
+            50% { transform: translateY(-10px) rotate(-4deg) scale(1.08); opacity: 0.78; }
+        }
+        .anim-jojo { animation: jojoFloat 3.4s ease-in-out infinite; }
+
+        @keyframes dustDrift {
+            0% { transform: translateX(-20px) translateY(0); opacity: 0; }
+            25% { opacity: 0.65; }
+            75% { opacity: 0.45; }
+            100% { transform: translateX(180px) translateY(-18px); opacity: 0; }
+        }
+        .anim-dust { animation: dustDrift linear infinite; }
+
+        @keyframes hawkSoar {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(38px, -10px) scale(0.92); }
+            100% { transform: translate(0, 0) scale(1); }
+        }
+        .anim-hawk { animation: hawkSoar 12s ease-in-out infinite; }
+
+        @keyframes dragonGlide {
+            0%, 100% { transform: translate(0, 0) rotate(-2deg); }
+            50% { transform: translate(-18px, -12px) rotate(2deg); }
+        }
+        .anim-dragon { animation: dragonGlide 8s ease-in-out infinite; }
+
+        @keyframes hexFloat {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.35; }
+            50% { transform: translateY(-12px) rotate(12deg); opacity: 0.8; }
+        }
+        .anim-hex {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: hexFloat 5.5s ease-in-out infinite;
+        }
+
+        @keyframes fireflyGlow {
+            0%, 100% { transform: translate(0, 0) scale(0.8); opacity: 0.25; }
+            50% { transform: translate(6px, -10px) scale(1.3); opacity: 0.95; }
+        }
+        .anim-firefly { animation: fireflyGlow 4s ease-in-out infinite; }
+
+        @keyframes splitPulse {
+            0%, 100% { opacity: 0.6; filter: drop-shadow(0 0 6px rgba(56,189,248,0.7)); }
+            50% { opacity: 1; filter: drop-shadow(0 0 14px rgba(255,255,255,0.95)); }
+        }
+        .anim-split-line { animation: splitPulse 2.8s ease-in-out infinite; }
+
+        @keyframes bowSway {
+            0%, 100% { transform: rotate(8deg) translateY(0); }
+            50% { transform: rotate(14deg) translateY(-5px); }
+        }
+        .anim-bow { animation: bowSway 5s ease-in-out infinite; }
+
+        @keyframes sparkleTwinkle {
+            0%, 100% { opacity: 0.25; transform: scale(0.82); }
+            50% { opacity: 0.9; transform: scale(1.18); }
+        }
+        .anim-sparkle {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: sparkleTwinkle 3.2s ease-in-out infinite;
+        }
+
+        @keyframes tileUnlockPop {
+            0% { transform: scale(0.75) rotate(-3deg); opacity: 0.4; }
+            60% { transform: scale(1.08) rotate(1deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .tile-pop { animation: tileUnlockPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake-error { animation: shakeX 0.38s ease-in-out; }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(860px) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: absolute;
+            top: -12px;
+            width: 8px;
+            height: 12px;
+            border-radius: 2px;
+            animation: confettiFall linear forwards;
+        }
+    </style>
+</head>
+<body>
+
+<div id="appShell" class="app-shell" data-theme="0" style="background: var(--bg-gradient); color: var(--text-main);">
+
+    <!-- Animované SVG pozadí -->
+    <div id="bgArtLayer" class="absolute inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+    <!-- Vrstva pro konfety -->
+    <div id="confettiLayer" class="absolute inset-0 overflow-hidden pointer-events-none z-30"></div>
+
+    <!-- Hlavní obsah aplikace -->
+    <div class="content-wrap px-4 pb-8 gap-3.5">
+
+        <!-- OBRAZOVKA 0: ÚVOD -->
+        <section id="introSection" class="flex flex-col flex-1 justify-center my-auto py-2">
+            <div class="glass-card rounded-3xl p-6 flex flex-col gap-4 text-center">
+                <span class="mx-auto text-xs font-bold px-3 py-1 rounded-full tracking-wide" style="background: var(--badge-bg); color: var(--badge-text);">
+                    Narozeninová cesta
+                </span>
+
+                <h1 class="text-2xl font-extrabold leading-tight">Pravidla hry</h1>
+
+                <p class="text-sm leading-relaxed" style="color: var(--text-muted);">
+                    Připravila jsem si pro tebe narozeninovou výpravu napříč Prahou. Čeká tě 6 zastávek s různými tématy. Koukej se kolem sebe a třeba dojdeš do cíle.
+                </p>
+
+                <div class="rounded-2xl p-4 text-left text-xs leading-relaxed flex flex-col gap-2.5 border" style="background: var(--input-bg); border-color: var(--card-border); color: var(--text-muted);">
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-sm leading-none mt-0.5">🗺️</span>
+                        <span>Připrav se. Přečti si zbytek informací a pak klikni na tlačítko úplně dole. Začínáš na našem bytě.</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-sm leading-none mt-0.5">🔑</span>
+                        <span>Na každé z 6 zastávek najdeš odpověď na mou otázku, kterou pak napiš do příslušného políčka. Pokud odpovíš správně, dostaneš se do dalšího levelu.</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-sm leading-none mt-0.5">🎁</span>
+                        <span>Za každý level se ti odemkne část obrázku, tvým cílem je odemknout ho celý.</span>
+                    </div>
+                    <div class="flex items-start gap-2.5">
+                        <span class="text-sm leading-none mt-0.5">🤍</span>
+                        <span>Přeju ti hodně štěstí. Moc doufám, že tě to bude bavit a setkáme se v cíli.</span>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    id="startGameBtn"
+                    class="w-full py-3.5 px-5 rounded-2xl text-sm font-extrabold transition-transform active:scale-[0.98] shadow-lg mt-1 cursor-pointer"
+                    style="background: var(--accent); color: var(--accent-text);"
+                >
+                    Vyrazit na cestu
+                </button>
+            </div>
+        </section>
+
+        <!-- HERNÍ OBRAZOVKA (LEVELY 1–6) -->
+        <div id="gameSection" class="hidden flex-col flex-1 gap-3.5">
+
+            <!-- Hlavička aktuálního levelu -->
+            <div class="flex items-center justify-between px-1">
+                <span id="levelBadge" class="text-xs font-bold px-3 py-1 rounded-full tracking-wide" style="background: var(--badge-bg); color: var(--badge-text);"></span>
+                <span id="themeTag" class="text-xs font-semibold opacity-95" style="color: var(--text-muted);"></span>
+            </div>
+
+            <!-- 2×3 mřížka obrázku dárku -->
+            <div class="flex flex-col items-center">
+                <div class="glass-card rounded-2xl p-2 w-full max-w-[196px]">
+                    <div id="giftGrid" class="grid grid-cols-2 grid-rows-3 gap-1.5 w-full aspect-[2/3] relative rounded-xl overflow-hidden"></div>
+                </div>
+                <p id="giftCounter" class="text-[11px] font-semibold mt-1.5 opacity-95" style="color: var(--text-muted);"></p>
+            </div>
+
+            <!-- Hlavní karta úkolu -->
+            <main id="taskCard" class="glass-card rounded-3xl p-5 flex flex-col gap-3 mt-auto">
+                <div class="flex flex-col gap-1">
+                    <span id="locationText" class="text-[11px] font-bold uppercase tracking-wider opacity-85" style="color: var(--text-muted);"></span>
+                    <h2 id="titleText" class="text-lg font-extrabold leading-snug"></h2>
+                </div>
+
+                <p id="descText" class="text-sm leading-relaxed" style="color: var(--text-muted);"></p>
+
+                <!-- Přepínatelná nápověda -->
+                <div id="hintBox" class="hidden text-xs leading-relaxed p-3 rounded-xl border" style="background: var(--input-bg); border-color: var(--card-border); color: var(--text-muted);"></div>
+
+                <!-- Formulář pro zadání kódu -->
+                <form id="codeForm" class="flex flex-col gap-2.5 mt-1">
+                    <label for="codeInput" class="text-[11px] font-semibold opacity-90" style="color: var(--text-muted);">
+                        Odpověď / tajný kód:
+                    </label>
+                    <input
+                        type="text"
+                        id="codeInput"
+                        placeholder="Zadej odpověď..."
+                        autocomplete="off"
+                        class="w-full px-4 py-3 rounded-xl text-sm font-medium outline-none border transition-colors"
+                        style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);"
+                    >
+                    <div class="flex items-center gap-2 pt-0.5">
+                        <button
+                            type="submit"
+                            class="btn-themed flex-1 py-3 px-4 rounded-xl text-sm font-bold transition-transform active:scale-[0.98] shadow-md cursor-pointer"
+                            style="background: var(--accent); color: var(--accent-text);"
+                        >
+                            Odemknout
+                        </button>
+                        <button
+                            type="button"
+                            id="hintBtn"
+                            class="py-3 px-4 rounded-xl text-sm font-semibold border transition-opacity hover:opacity-100 opacity-90 cursor-pointer"
+                            style="border-color: var(--card-border); background: var(--input-bg); color: var(--text-main);"
+                        >
+                            Nápověda
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Finální gratulace po splnění 6. levelu -->
+                <div id="finaleBox" class="hidden flex-col gap-3 text-center pt-1">
+                    <div class="text-2xl">🎉🎁🥳</div>
+                    <h3 class="text-lg font-extrabold">Gratuluju! Došel jsi až do úplného konce a složil celý obrázek.</h3>
+                    <p id="finaleText" class="text-sm leading-relaxed" style="color: var(--text-muted);"></p>
+                    <button
+                        type="button"
+                        id="playAgainBtn"
+                        class="w-full py-3 px-4 rounded-xl text-sm font-bold transition-transform active:scale-[0.98] shadow-md mt-1 cursor-pointer"
+                        style="background: var(--accent); color: var(--accent-text);"
+                    >
+                        Hrát znovu
+                    </button>
+                </div>
+
+                <!-- Stavová hláška -->
+                <div id="statusMsg" class="hidden text-center text-xs font-semibold py-2 px-3 rounded-xl" style="background: var(--badge-bg); color: var(--badge-text);"></div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const STORAGE_KEY = 'narozeninova_cesta_state_v2';
+
+    const introConfig = {
+        finaleMessage: 'Teď dojdi na tramvajovou zastávku ‘Pankrác’. Tak se dostaneš do úplného cíle a najdeš tak i mě.',
+        bgSvg: `
+            <div class="absolute inset-0" style="background: radial-gradient(circle at 22% 18%, rgba(225,29,72,0.34), transparent 52%), radial-gradient(circle at 80% 78%, rgba(159,18,57,0.30), transparent 55%);"></div>
+            <svg class="anim-sparkle absolute left-7 top-24 w-6 h-6 text-rose-400/80" viewBox="0 0 24 24" fill="currentColor" style="animation-delay: 0.2s;">
+                <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>
+            </svg>
+            <svg class="anim-sparkle absolute right-9 top-36 w-5 h-5 text-red-300/85" viewBox="0 0 24 24" fill="currentColor" style="animation-delay: 1.4s;">
+                <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>
+            </svg>
+            <svg class="anim-sparkle absolute left-14 bottom-24 w-5 h-5 text-rose-300/75" viewBox="0 0 24 24" fill="currentColor" style="animation-delay: 2.1s;">
+                <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>
+            </svg>
+            <div class="anim-ember absolute left-[18%] bottom-6 w-2 h-2 rounded-full bg-rose-400/70" style="animation-duration: 7.5s;"></div>
+            <div class="anim-ember absolute left-[52%] bottom-10 w-1.5 h-1.5 rounded-full bg-red-300/75" style="animation-duration: 9s; animation-delay: 1.8s;"></div>
+            <div class="anim-ember absolute right-[20%] bottom-4 w-2.5 h-2.5 rounded-full bg-rose-300/60" style="animation-duration: 8.2s; animation-delay: 0.9s;"></div>
+        `
+    };
+
+    const levels = [
+        {
+            id: 1,
+            themeName: 'Krilion',
+            location: 'START: NÁŠ BYT',
+            title: 'První ponor',
+            desc: 'Ve Vamberku sice nejsme, ale okolí nám ho může něčím trochu připomenout. Od kdy tu asi tak stojí?',
+            hint: 'Kolem téhle sochy chodíme pokaždé na tramvaj.',
+            codes: ['1971'],
+            bgSvg: `
+                <div class="absolute inset-0" style="background: radial-gradient(circle at 82% 16%, rgba(56,189,248,0.28), transparent 55%);"></div>
+                <svg class="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 440 800" fill="none">
+                    <path d="M0 180 Q110 165 220 180 T440 180" stroke="#7dd3fc" stroke-width="1"/>
+                    <path d="M0 360 Q110 345 220 360 T440 360" stroke="#7dd3fc" stroke-width="1"/>
+                    <path d="M0 540 Q110 525 220 540 T440 540" stroke="#7dd3fc" stroke-width="1"/>
+                </svg>
+                <svg class="anim-shrimp absolute right-2 top-20 w-28 h-28 drop-shadow-lg" viewBox="0 0 200 200" fill="none">
+                    <path d="M56 88 C30 60 16 38 24 20" stroke="#f9a8d4" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M52 94 C22 82 12 66 10 50" stroke="#f472b6" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M150 132 L176 126 L166 142 L178 152 L148 144 Z" fill="#ec4899"/>
+                    <path d="M54 96 C66 72 108 66 134 90 C150 105 154 126 148 142 C136 140 126 132 122 120 C112 96 86 92 64 106 Z" fill="url(#shrimpGrad)"/>
+                    <path d="M96 76 C100 88 98 96 92 104" stroke="#9d174d" stroke-width="1.6" stroke-opacity="0.35" stroke-linecap="round"/>
+                    <path d="M118 82 C116 96 112 104 106 112" stroke="#9d174d" stroke-width="1.6" stroke-opacity="0.35" stroke-linecap="round"/>
+                    <circle cx="64" cy="92" r="4" fill="#1e1b24"/>
+                    <circle cx="65.2" cy="90.8" r="1.4" fill="#fff"/>
+                    <path d="M74 104 L68 120 M84 106 L80 124 M94 108 L92 126" stroke="#f9a8d4" stroke-width="2.2" stroke-linecap="round"/>
+                    <defs>
+                        <linearGradient id="shrimpGrad" x1="54" y1="76" x2="152" y2="142">
+                            <stop offset="0%" stop-color="#fbcfe8"/>
+                            <stop offset="55%" stop-color="#f472b6"/>
+                            <stop offset="100%" stop-color="#db2777"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="anim-bubble absolute left-[8%] bottom-10 w-3 h-3 rounded-full border border-sky-200/70 bg-sky-200/15" style="animation-duration: 7.5s;"></div>
+                <div class="anim-bubble absolute left-[18%] bottom-6 w-5 h-5 rounded-full border border-sky-200/50 bg-sky-200/10" style="animation-duration: 9.2s; animation-delay: 1.5s;"></div>
+                <div class="anim-bubble absolute right-[10%] bottom-14 w-3.5 h-3.5 rounded-full border border-sky-200/60 bg-sky-200/15" style="animation-duration: 6.8s; animation-delay: 0.7s;"></div>
+                <div class="anim-bubble absolute right-[5%] bottom-4 w-4 h-4 rounded-full border border-sky-200/60 bg-sky-200/12" style="animation-duration: 8.6s; animation-delay: 2.2s;"></div>
+                <div class="anim-bubble absolute left-[42%] bottom-4 w-2.5 h-2.5 rounded-full border border-sky-200/60 bg-sky-200/15" style="animation-duration: 8.1s; animation-delay: 3s;"></div>
+            `
+        },
+        {
+            id: 2,
+            themeName: 'Kočky',
+            location: 'ZASTÁVKA 2',
+            title: 'Kočičí stopa v Nerudově ulici',
+            desc: 'Mezi bílou řepou a rakem je někdo, kdo nemá ke kočkám daleko. Co drží?',
+            hint: 'Pozorně sleduj domy, hlavně znaky na fasádách.',
+            codes: ['pohár', 'kalich', 'pohar'],
+            bgSvg: `
+                <svg class="absolute inset-0 w-full h-full opacity-20" viewBox="0 0 440 800" fill="#f59e0b">
+                    <g transform="translate(42,175) rotate(-18)"><ellipse cx="0" cy="6" rx="9" ry="7"/><circle cx="-10" cy="-6" r="4"/><circle cx="-3" cy="-12" r="4"/><circle cx="5" cy="-11" r="4"/><circle cx="11" cy="-4" r="3.8"/></g>
+                    <g transform="translate(64,280) rotate(14)"><ellipse cx="0" cy="6" rx="8" ry="6.5"/><circle cx="-9" cy="-6" r="3.6"/><circle cx="-2" cy="-11" r="3.6"/><circle cx="5" cy="-10" r="3.6"/><circle cx="10" cy="-3" r="3.4"/></g>
+                    <g transform="translate(388,305) rotate(22)"><ellipse cx="0" cy="6" rx="9" ry="7"/><circle cx="-10" cy="-6" r="4"/><circle cx="-3" cy="-12" r="4"/><circle cx="5" cy="-11" r="4"/><circle cx="11" cy="-4" r="3.8"/></g>
+                </svg>
+                <svg class="absolute right-0 top-20 w-28 h-28 drop-shadow-md" viewBox="0 0 200 200" fill="none">
+                    <path class="anim-cat-tail" d="M132 150 C164 150 176 126 168 106 C163 94 150 96 150 108" stroke="#d97706" stroke-width="11" stroke-linecap="round"/>
+                    <path d="M58 164 C48 164 46 144 54 124 C60 108 66 94 68 82 L62 52 L84 66 C92 62 104 62 112 66 L134 52 L128 82 C130 94 136 108 140 128 C144 148 136 164 122 164 Z" fill="#f59e0b"/>
+                    <path d="M68 62 L78 72 L67 76 Z" fill="#fef3c7"/>
+                    <path d="M128 62 L118 72 L129 76 Z" fill="#fef3c7"/>
+                    <ellipse class="anim-cat-eye" cx="84" cy="88" rx="4.5" ry="5" fill="#1c1917"/>
+                    <ellipse class="anim-cat-eye" cx="112" cy="88" rx="4.5" ry="5" fill="#1c1917"/>
+                    <path d="M95 96 L98 99 L101 96" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M64 96 L48 92 M64 102 L48 104 M132 96 L148 92 M132 102 L148 104" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.7"/>
+                    <ellipse cx="98" cy="142" rx="22" ry="18" fill="#fef3c7" fill-opacity="0.4"/>
+                </svg>
+            `
+        },
+        {
+            id: 3,
+            themeName: "JoJo's Bizarre Adventure",
+            location: 'ZASTÁVKA 3',
+            title: 'Náměstí Míru',
+            desc: 'Velmi blízko se neschází i známé divadlo. Pořádně si ho prohlédni. Napiš jedno libovolné zlaté slovo ze tří, které objevíš. Přesně ve tvaru, ve kterém je napsané.',
+            hint: 'Podívej se i z druhé strany.',
+            codes: ['pravdě', 'dobru', 'kráse', 'pravde', 'krase'],
+            bgSvg: `
+                <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#facc15 1.2px, transparent 1.2px); background-size: 16px 16px;"></div>
+                <svg class="absolute -left-10 top-20 w-52 h-52 opacity-50" viewBox="0 0 200 200" fill="none">
+                    <polygon points="100,12 124,72 188,76 138,118 154,182 100,146 46,182 62,118 12,76 76,72" fill="#facc15" fill-opacity="0.22" stroke="#facc15" stroke-width="2.5"/>
+                    <circle cx="100" cy="100" r="82" stroke="#ec4899" stroke-width="1.2" stroke-dasharray="6 8" stroke-opacity="0.65"/>
+                </svg>
+                <div class="anim-jojo absolute right-3 top-24 select-none font-extrabold leading-none text-[#facc15]" style="font-size: 40px; text-shadow: 2px 2px 0 #ec4899;">
+                    <div>ゴ</div>
+                    <div class="pl-5 -mt-2 text-[34px]">ゴ</div>
+                    <div class="pl-2 -mt-2 text-[28px]">ゴ</div>
+                </div>
+                <div class="anim-jojo absolute left-4 bottom-48 select-none font-extrabold leading-none text-[#ec4899]" style="font-size: 30px; animation-delay: 1.4s; text-shadow: 1px 1px 0 #facc15;">
+                    <div>ゴ</div>
+                    <div class="pl-4 -mt-1 text-[24px]">ゴ</div>
+                </div>
+            `
+        },
+        {
+            id: 4,
+            themeName: 'Red Dead Redemption 2',
+            location: 'ZASTÁVKA 4',
+            title: 'Heroldovy sady',
+            desc: 'Najdi v sadech odpověď na tuto hádanku: ‘Můj motor je vzdálen sto padesát milionů kilometrů a mou jedinou ručičkou je nicota. Nepotřebuji energii, přesto mě dokáže zastavit jediný mrak. Co jsem?’ Až najdeš odpověď, jaké zvíře vidíš nejblíž?',
+            hint: 'Odpověď na hádanku je: sluneční hodiny.',
+            codes: ['ještěrka', 'jesterka', 'ještěrku', 'jesterku'],
+            bgSvg: `
+                <div class="absolute inset-0" style="background: linear-gradient(180deg, #450a0a 0%, #991b1b 32%, #dc2626 52%, #ea580c 72%, #290e0a 100%);"></div>
+                <div class="absolute left-1/2 -translate-x-1/2 top-24 w-56 h-56 rounded-full" style="background: radial-gradient(circle, #fef08a 0%, #f97316 32%, #dc2626 68%, transparent 72%); opacity: 0.92; box-shadow: 0 0 65px rgba(249,115,22,0.55);"></div>
+                <svg class="anim-hawk absolute left-14 top-24 w-12 h-8 opacity-80" viewBox="0 0 60 30" fill="none">
+                    <path d="M4 18 Q18 4 30 16 Q42 4 56 18 Q42 12 30 22 Q18 12 4 18 Z" fill="#1c0806"/>
+                </svg>
+                <svg class="absolute inset-x-0 bottom-0 w-full h-[340px]" viewBox="0 0 440 300" preserveAspectRatio="xMidYMax slice">
+                    <path d="M0 155 L42 155 L58 122 L112 122 L126 150 L205 150 L225 128 L272 128 L286 156 L355 156 L372 118 L416 118 L440 152 L440 300 L0 300 Z" fill="#4a100c" fill-opacity="0.72"/>
+                    <path d="M0 198 Q95 178 190 194 T440 184 L440 300 L0 300 Z" fill="#2b0c09" fill-opacity="0.88"/>
+                    <path d="M0 228 Q150 212 280 226 T440 218 L440 300 L0 300 Z" fill="#160604"/>
+                    <g fill="#160604" transform="translate(36, 152)">
+                        <rect x="10" y="18" width="8" height="68" rx="4"/>
+                        <path d="M10 42 H4 Q0 42 0 36 V26 Q0 22 4 22 Q7 22 7 26 V35 H10 Z"/>
+                        <path d="M18 36 H24 Q28 36 28 30 V18 Q28 14 24 14 Q21 14 21 18 V29 H18 Z"/>
+                    </g>
+                    <g stroke="#160604" stroke-width="3.5" stroke-linecap="round">
+                        <line x1="336" y1="205" x2="336" y2="245"/>
+                        <line x1="378" y1="202" x2="378" y2="242"/>
+                        <line x1="420" y1="200" x2="420" y2="240"/>
+                        <line x1="322" y1="214" x2="440" y2="208" stroke-width="2.5"/>
+                        <line x1="322" y1="226" x2="440" y2="220" stroke-width="2.5"/>
+                    </g>
+                    <g transform="translate(185, 132) scale(1.08)" fill="#120503">
+                        <path d="M18 58 C16 42 30 34 54 34 C72 34 86 38 96 42 L112 18 L124 22 L116 42 L126 50 L110 56 L106 86 L98 86 L96 58 L76 58 L72 86 L64 86 L66 60 L40 60 L34 86 L26 86 L30 62 L18 58 Z"/>
+                        <path d="M18 46 Q4 52 8 72 Q14 60 20 56 Z"/>
+                        <path d="M60 36 L58 18 L72 18 L74 36 Z"/>
+                        <path d="M46 18 L84 18 L78 13 L70 13 L68 5 L60 5 L58 13 L50 13 Z"/>
+                    </g>
+                </svg>
+                <div class="anim-dust absolute left-6 top-44 w-1.5 h-1.5 rounded-full bg-amber-200/75" style="animation-duration: 7s;"></div>
+                <div class="anim-dust absolute left-20 top-60 w-1 h-1 rounded-full bg-orange-100/65" style="animation-duration: 9s; animation-delay: 2s;"></div>
+                <div class="anim-dust absolute left-2 top-72 w-2 h-2 rounded-full bg-amber-100/45" style="animation-duration: 11s; animation-delay: 1s;"></div>
+            `
+        },
+        {
+            id: 5,
+            themeName: 'Split Fiction',
+            location: 'ZASTÁVKA 5',
+            title: 'Nuselská radnice',
+            desc: 'Velmi blízko Nuselské radnice stojí dům, na kterém 2 sochy stráží naše jména. Kromě jmen je tam i rok. Jaký?',
+            hint: 'Dům je zelený a je vidět ze strany od Jiráskových sadů.',
+            codes: ['1911'],
+            bgSvg: `
+                <div class="absolute inset-0 flex">
+                    <div class="w-1/2 h-full" style="background: linear-gradient(180deg, #0b1936 0%, #1d1545 55%, #0e3a5c 100%);"></div>
+                    <div class="w-1/2 h-full" style="background: linear-gradient(180deg, #062822 0%, #0f3f31 52%, #3f2e12 100%);"></div>
+                </div>
+                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 440 800" preserveAspectRatio="xMidYMid slice">
+                    <g opacity="0.6">
+                        <path d="M0 640 L220 560 M0 700 L220 580 M0 760 L220 600 M40 800 L220 620 M120 800 L220 640" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.55"/>
+                        <line x1="0" y1="620" x2="220" y2="620" stroke="#a855f7" stroke-width="0.9" stroke-opacity="0.5"/>
+                        <line x1="0" y1="670" x2="220" y2="670" stroke="#38bdf8" stroke-width="0.8" stroke-opacity="0.45"/>
+                        <line x1="0" y1="730" x2="220" y2="730" stroke="#a855f7" stroke-width="0.8" stroke-opacity="0.45"/>
+                        <path d="M0 560 V420 H28 V380 H46 V450 H68 V340 H98 V470 H126 V400 H156 V480 H188 V430 H220 V560 Z" fill="#06081a" fill-opacity="0.78"/>
+                        <path d="M0 140 H62 L92 170 H156" stroke="#38bdf8" stroke-width="1.6" fill="none"/>
+                        <circle cx="156" cy="170" r="3.5" fill="#7dd3fc"/>
+                        <path d="M0 245 H48 L74 271 H130" stroke="#c084fc" stroke-width="1.4" fill="none"/>
+                        <circle cx="130" cy="271" r="3" fill="#e9d5ff"/>
+                    </g>
+                    <polygon class="anim-hex" points="65,125 79,133 79,149 65,157 51,149 51,133" stroke="#38bdf8" stroke-width="1.5" fill="#38bdf8" fill-opacity="0.14"/>
+                    <polygon class="anim-hex" points="145,230 156,236 156,249 145,255 134,249 134,236" stroke="#c084fc" stroke-width="1.2" fill="#c084fc" fill-opacity="0.14" style="animation-delay: 1.8s;"/>
+                    <g opacity="0.7">
+                        <path d="M220 560 Q255 470 295 495 Q335 430 385 465 Q415 415 440 440 V560 Z" fill="#071a14" fill-opacity="0.75"/>
+                        <polygon points="350,140 374,182 350,224 326,182" fill="#10b981" fill-opacity="0.24" stroke="#f59e0b" stroke-width="1.6"/>
+                        <polygon points="350,156 364,182 350,208 336,182" fill="#fef08a" fill-opacity="0.26"/>
+                        <polygon points="392,285 406,312 392,338 378,312" fill="#f59e0b" fill-opacity="0.26" stroke="#fde68a" stroke-width="1.3"/>
+                    </g>
+                    <svg class="anim-dragon" x="282" y="200" width="128" height="90" viewBox="0 0 160 110" fill="none">
+                        <path d="M12 62 Q48 20 82 52 Q112 18 148 44 Q122 50 100 66 Q116 86 126 102 Q96 82 78 68 Q56 80 42 96 Q54 74 62 62 Q36 58 12 62 Z" fill="#051c16" fill-opacity="0.88" stroke="#f59e0b" stroke-width="1.2" stroke-opacity="0.6"/>
+                    </svg>
+                    <circle class="anim-firefly" cx="295" cy="165" r="2.8" fill="#fde047"/>
+                    <circle class="anim-firefly" cx="378" cy="240" r="2.2" fill="#fcd34d" style="animation-delay: 1.2s;"/>
+                    <circle class="anim-firefly" cx="320" cy="360" r="3" fill="#f59e0b" style="animation-delay: 2.4s;"/>
+                    <circle class="anim-firefly" cx="408" cy="425" r="2.4" fill="#fef08a" style="animation-delay: 0.8s;"/>
+                    <line class="anim-split-line" x1="220" y1="0" x2="220" y2="800" stroke="url(#splitLineGrad)" stroke-width="3.5"/>
+                    <defs>
+                        <linearGradient id="splitLineGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="48%" stop-color="#ffffff"/>
+                            <stop offset="52%" stop-color="#fef08a"/>
+                            <stop offset="100%" stop-color="#f59e0b"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            `
+        },
+        {
+            id: 6,
+            themeName: 'Hello Kitty',
+            location: 'POSLEDNÍ ZASTÁVKA',
+            title: 'Červené zvířátko',
+            desc: 'Jdi na zastávku ‘Palouček’ a dojeď tramvají na zastávku ‘Kotorská’. Dojdi na <strong>severní</strong> část ulice ‘Pikrtova’ a najdi obrovské červené zvíře. Jaké to je?',
+            hint: '🦒',
+            codes: ['žirafa', 'zirafa'],
+            bgSvg: `
+                <div class="absolute inset-0 opacity-28" style="background-image: radial-gradient(#f28aa2 1.8px, transparent 1.8px); background-size: 28px 28px;"></div>
+                <svg class="anim-bow absolute right-1 top-20 w-28 h-28 drop-shadow-sm" viewBox="0 0 200 200" fill="none">
+                    <path d="M84 100 C50 56 18 70 30 108 C38 134 70 128 84 104 Z" fill="#e14668" stroke="#b82545" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M116 100 C150 56 182 70 170 108 C162 134 130 128 116 104 Z" fill="#e14668" stroke="#b82545" stroke-width="4" stroke-linejoin="round"/>
+                    <circle cx="100" cy="102" r="18" fill="#f05a7a" stroke="#b82545" stroke-width="4"/>
+                    <circle cx="94" cy="96" r="4" fill="#ffd9e2" fill-opacity="0.8"/>
+                </svg>
+                <svg class="anim-sparkle absolute left-8 top-28 w-6 h-6 text-[#e14668]" viewBox="0 0 24 24" fill="currentColor" style="animation-delay: 0.4s;">
+                    <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>
+                </svg>
+                <svg class="anim-sparkle absolute left-16 top-48 w-4 h-4 text-[#f28aa2]" viewBox="0 0 24 24" fill="currentColor" style="animation-delay: 1.5s;">
+                    <path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/>
+                </svg>
+            `
+        }
+    ];
+
+    let state = {
+        isIntro: true,
+        currentLevelIndex: 0,
+        unlockedTiles: []
+    };
+
+    function loadState() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+                state.isIntro = Boolean(parsed.isIntro);
+                state.currentLevelIndex = Number.isInteger(parsed.currentLevelIndex)
+                    ? Math.max(0, Math.min(levels.length - 1, parsed.currentLevelIndex))
+                    : 0;
+                state.unlockedTiles = Array.isArray(parsed.unlockedTiles) ? parsed.unlockedTiles : [];
+            }
+        } catch (err) {
+            // Bezpečné přeskočení pokud localStorage není dostupné
+        }
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+            // Bezpečné přeskočení
+        }
+    }
+
+    function resetGame() {
+        state = {
+            isIntro: true,
+            currentLevelIndex: 0,
+            unlockedTiles: []
+        };
+        confettiLayer.innerHTML = '';
+        try {
+            localStorage.removeItem(STORAGE_KEY);
+        } catch (err) {
+            // Bezpečné přeskočení
+        }
+        renderApp();
+    }
+
+    // DOM reference
+    const appShell = document.getElementById('appShell');
+    const bgArtLayer = document.getElementById('bgArtLayer');
+    const introSection = document.getElementById('introSection');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const gameSection = document.getElementById('gameSection');
+    const levelBadge = document.getElementById('levelBadge');
+    const themeTag = document.getElementById('themeTag');
+    const giftGrid = document.getElementById('giftGrid');
+    const giftCounter = document.getElementById('giftCounter');
+    const taskCard = document.getElementById('taskCard');
+    const locationText = document.getElementById('locationText');
+    const titleText = document.getElementById('titleText');
+    const descText = document.getElementById('descText');
+    const hintBox = document.getElementById('hintBox');
+    const hintBtn = document.getElementById('hintBtn');
+    const codeForm = document.getElementById('codeForm');
+    const codeInput = document.getElementById('codeInput');
+    const statusMsg = document.getElementById('statusMsg');
+    const finaleBox = document.getElementById('finaleBox');
+    const finaleText = document.getElementById('finaleText');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+    const confettiLayer = document.getElementById('confettiLayer');
+
+    /**
+     * Vygeneruje přesný 1/6 výřez původní vektorové ilustrace dárkové krabičky
+     * v mřížce 2 sloupce × 3 řádky pomocí atributu viewBox.
+     */
+    function getGiftTileSvg(tileNumber) {
+        const col = (tileNumber - 1) % 2;
+        const row = Math.floor((tileNumber - 1) / 2);
+        const vx = col * 100;
+        const vy = row * 100;
+        return `
+            <svg viewBox="${vx} ${vy} 100 100" class="w-full h-full block" preserveAspectRatio="none">
+                <defs>
+                    <linearGradient id="giftBg${tileNumber}" x1="0" y1="0" x2="200" y2="300" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#31102f"/>
+                        <stop offset="50%" stop-color="#4c1d45"/>
+                        <stop offset="100%" stop-color="#1e1b4b"/>
+                    </linearGradient>
+                    <linearGradient id="giftBoxBody${tileNumber}" x1="30" y1="120" x2="170" y2="270" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f43f5e"/>
+                        <stop offset="100%" stop-color="#be123c"/>
+                    </linearGradient>
+                    <linearGradient id="giftLid${tileNumber}" x1="20" y1="95" x2="180" y2="145" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#fb7185"/>
+                        <stop offset="100%" stop-color="#e11d48"/>
+                    </linearGradient>
+                    <linearGradient id="giftRibbon${tileNumber}" x1="0" y1="0" x2="200" y2="300" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#fef08a"/>
+                        <stop offset="50%" stop-color="#facc15"/>
+                        <stop offset="100%" stop-color="#eab308"/>
+                    </linearGradient>
+                </defs>
+                <!-- Pozadí -->
+                <rect x="0" y="0" width="200" height="300" fill="url(#giftBg${tileNumber})"/>
+                <!-- Dekorativní třpytky a konfety na pozadí -->
+                <circle cx="28" cy="40" r="3" fill="#fde047" opacity="0.85"/>
+                <circle cx="172" cy="48" r="2.5" fill="#f9a8d4" opacity="0.8"/>
+                <circle cx="155" cy="24" r="2" fill="#7dd3fc" opacity="0.75"/>
+                <circle cx="42" cy="82" r="2" fill="#ffffff" opacity="0.65"/>
+                <circle cx="168" cy="245" r="3" fill="#fde047" opacity="0.6"/>
+                <circle cx="24" cy="260" r="2.5" fill="#f9a8d4" opacity="0.6"/>
+                <path d="M56 30 l2.5 7 7 2.5 -7 2.5 -2.5 7 -2.5 -7 -7 -2.5 7 -2.5 z" fill="#fef08a" opacity="0.9"/>
+                <path d="M148 70 l2 5.5 5.5 2 -5.5 2 -2 5.5 -2 -5.5 -5.5 -2 5.5 -2 z" fill="#f9a8d4" opacity="0.85"/>
+                <path d="M180 185 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#7dd3fc" opacity="0.75"/>
+                <path d="M18 195 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#fde047" opacity="0.75"/>
+
+                <!-- Mašle na vrchu dárku -->
+                <path d="M100 105 C78 52 38 62 48 92 C54 110 82 108 100 105 Z" fill="url(#giftRibbon${tileNumber})" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M100 105 C122 52 162 62 152 92 C146 110 118 108 100 105 Z" fill="url(#giftRibbon${tileNumber})" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="M100 105 C88 76 68 78 72 94 C76 102 88 104 100 105 Z" fill="#ca8a04" opacity="0.28"/>
+                <path d="M100 105 C112 76 132 78 128 94 C124 102 112 104 100 105 Z" fill="#ca8a04" opacity="0.28"/>
+                <circle cx="100" cy="103" r="11" fill="url(#giftRibbon${tileNumber})" stroke="#ca8a04" stroke-width="2"/>
+
+                <!-- Tělo krabice -->
+                <rect x="34" y="138" width="132" height="128" rx="10" fill="url(#giftBoxBody${tileNumber})"/>
+                <!-- Stín pod víkem -->
+                <rect x="34" y="138" width="132" height="12" fill="#881337" opacity="0.35"/>
+                <!-- Svislá stuha na těle -->
+                <rect x="86" y="138" width="28" height="128" fill="url(#giftRibbon${tileNumber})"/>
+                <!-- Vodorovná stuha na těle -->
+                <rect x="34" y="190" width="132" height="24" fill="url(#giftRibbon${tileNumber})"/>
+                <!-- Zlatý lesk na stuhách -->
+                <rect x="92" y="138" width="6" height="128" fill="#fef9c3" opacity="0.45"/>
+                <rect x="34" y="195" width="132" height="5" fill="#fef9c3" opacity="0.4"/>
+
+                <!-- Víko krabice -->
+                <rect x="24" y="106" width="152" height="36" rx="8" fill="url(#giftLid${tileNumber})"/>
+                <!-- Svislá stuha na víku -->
+                <rect x="86" y="106" width="28" height="36" fill="url(#giftRibbon${tileNumber})"/>
+                <rect x="92" y="106" width="6" height="36" fill="#fef9c3" opacity="0.5"/>
+                <!-- Světlý odlesk na hraně víka -->
+                <rect x="28" y="108" width="144" height="5" rx="2.5" fill="#fecdd3" opacity="0.45"/>
+
+                <!-- Stín pod dárkem -->
+                <ellipse cx="100" cy="272" rx="68" ry="8" fill="#09030f" opacity="0.45"/>
+            </svg>
+        `;
+    }
+
+    function renderSwitcher() {
+        switcherButtons.innerHTML = '';
+
+        const introBtn = document.createElement('button');
+        introBtn.type = 'button';
+        introBtn.textContent = 'Úvod';
+        introBtn.className = `px-3 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer ${state.isIntro ? 'scale-105 shadow-md' : 'opacity-75 hover:opacity-100'}`;
+        introBtn.style.background = state.isIntro ? 'var(--accent)' : 'rgba(255,255,255,0.16)';
+        introBtn.style.color = state.isIntro ? 'var(--accent-text)' : '#ffffff';
+        introBtn.addEventListener('click', () => {
+            state.isIntro = true;
+            saveState();
+            renderApp();
+        });
+        switcherButtons.appendChild(introBtn);
+
+        levels.forEach((lvl, idx) => {
+            const isActive = !state.isIntro && idx === state.currentLevelIndex;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = String(lvl.id);
+            btn.className = `w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer ${isActive ? 'scale-105 shadow-md' : 'opacity-75 hover:opacity-100'}`;
+            btn.style.background = isActive ? 'var(--accent)' : 'rgba(255,255,255,0.16)';
+            btn.style.color = isActive ? 'var(--accent-text)' : '#ffffff';
+            btn.addEventListener('click', () => {
+                state.isIntro = false;
+                state.currentLevelIndex = idx;
+                saveState();
+                renderApp();
+            });
+            switcherButtons.appendChild(btn);
+        });
+    }
+
+    function renderGiftGrid(popTileId = null) {
+        const allUnlocked = state.unlockedTiles.length >= 6;
+        giftGrid.innerHTML = '';
+
+        if (allUnlocked) {
+            giftGrid.className = 'grid grid-cols-2 grid-rows-3 gap-0 w-full aspect-[2/3] relative rounded-xl overflow-hidden';
+        } else {
+            giftGrid.className = 'grid grid-cols-2 grid-rows-3 gap-1.5 w-full aspect-[2/3] relative rounded-xl overflow-hidden';
+        }
+
+        for (let i = 1; i <= 6; i++) {
+            const isUnlocked = state.unlockedTiles.includes(i);
+            const tile = document.createElement('div');
+            tile.className = `relative overflow-hidden transition-all duration-300 flex items-center justify-center ${allUnlocked ? 'rounded-none border-0' : 'rounded-lg border'} ${popTileId === i ? 'tile-pop' : ''}`;
+            if (isUnlocked) {
+                if (!allUnlocked) {
+                    tile.style.borderColor = 'rgba(255,255,255,0.45)';
+                }
+                tile.innerHTML = getGiftTileSvg(i);
+            } else {
+                tile.style.background = 'var(--tile-locked-bg)';
+                tile.style.borderColor = 'var(--tile-locked-border)';
+                tile.innerHTML = '<span class="text-sm opacity-75" aria-hidden="true">🔒</span>';
+            }
+            giftGrid.appendChild(tile);
+        }
+        giftCounter.textContent = `Odemčeno částí obrázku: ${state.unlockedTiles.length}/6`;
+    }
+
+    function launchConfetti() {
+        confettiLayer.innerHTML = '';
+        const colors = ['#facc15', '#f43f5e', '#38bdf8', '#a855f7', '#34d399', '#ffffff'];
+        for (let i = 0; i < 48; i++) {
+            const el = document.createElement('div');
+            el.className = 'confetti-piece';
+            el.style.left = `${Math.random() * 100}%`;
+            el.style.background = colors[i % colors.length];
+            el.style.animationDuration = `${2.2 + Math.random() * 2}s`;
+            el.style.animationDelay = `${Math.random() * 0.6}s`;
+            confettiLayer.appendChild(el);
+        }
+    }
+
+    function renderApp(popTileId = null) {
+        if (state.isIntro) {
+            appShell.setAttribute('data-theme', '0');
+            bgArtLayer.innerHTML = introConfig.bgSvg;
+            introSection.classList.remove('hidden');
+            introSection.classList.add('flex');
+            gameSection.classList.add('hidden');
+            gameSection.classList.remove('flex');
+            return;
+        }
+
+        introSection.classList.add('hidden');
+        introSection.classList.remove('flex');
+        gameSection.classList.remove('hidden');
+        gameSection.classList.add('flex');
+
+        const lvl = levels[state.currentLevelIndex];
+        appShell.setAttribute('data-theme', String(lvl.id));
+        bgArtLayer.innerHTML = lvl.bgSvg;
+        levelBadge.textContent = `Level ${lvl.id} z 6`;
+        themeTag.textContent = lvl.themeName;
+        locationText.textContent = lvl.location;
+        titleText.textContent = lvl.title;
+        descText.innerHTML = lvl.desc;
+        hintBox.textContent = lvl.hint;
+        hintBox.classList.add('hidden');
+        codeInput.value = '';
+        statusMsg.classList.add('hidden');
+        finaleText.innerHTML = introConfig.finaleMessage;
+
+        const isAllDone = state.unlockedTiles.length >= 6 && lvl.id === 6;
+        if (isAllDone) {
+            finaleBox.classList.remove('hidden');
+            finaleBox.classList.add('flex');
+            codeForm.classList.add('hidden');
+        } else {
+            finaleBox.classList.add('hidden');
+            finaleBox.classList.remove('flex');
+            codeForm.classList.remove('hidden');
+        }
+
+        renderGiftGrid(popTileId);
+    }
+
+    function unlockCurrentLevel() {
+        const lvl = levels[state.currentLevelIndex];
+        if (!state.unlockedTiles.includes(lvl.id)) {
+            state.unlockedTiles.push(lvl.id);
+        }
+
+        if (state.currentLevelIndex < levels.length - 1) {
+            statusMsg.textContent = `Část ${lvl.id} odemčena! Přecházím dál…`;
+            statusMsg.classList.remove('hidden');
+            saveState();
+            renderGiftGrid(lvl.id);
+            setTimeout(() => {
+                state.currentLevelIndex += 1;
+                saveState();
+                renderApp();
+            }, 700);
+        } else {
+            state.unlockedTiles = [1, 2, 3, 4, 5, 6];
+            saveState();
+            renderApp(6);
+            launchConfetti();
+        }
+    }
+
+    startGameBtn.addEventListener('click', () => {
+        state.isIntro = false;
+        state.currentLevelIndex = 0;
+        saveState();
+        renderApp();
+    });
+
+    playAgainBtn.addEventListener('click', () => {
+        resetGame();
+    });
+
+    codeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inputVal = codeInput.value.trim().toLowerCase();
+
+        if (inputVal === 'reset') {
+            resetGame();
+            return;
+        }
+
+        const lvl = levels[state.currentLevelIndex];
+        const expectedCodes = lvl.codes.map((c) => c.trim().toLowerCase());
+
+        if (!inputVal || !expectedCodes.includes(inputVal)) {
+            statusMsg.textContent = 'Tenhle kód nesedí. Zkus to znovu nebo mrkni do nápovědy.';
+            statusMsg.classList.remove('hidden');
+            taskCard.classList.remove('shake-error');
+            void taskCard.offsetWidth;
+            taskCard.classList.add('shake-error');
+            return;
+        }
+
+        unlockCurrentLevel();
+    });
+
+    hintBtn.addEventListener('click', () => {
+        hintBox.classList.toggle('hidden');
+    });
+
+    loadState();
+    renderApp();
+});
+</script>
+</body>
+</html>
